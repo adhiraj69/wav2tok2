@@ -1,10 +1,15 @@
 ## About
 
-This repository contains the updated implementation of wav2tok, reformulated using the BEST-STD backbone with the proposed CTC-based pairwise alignment-based objective.
+This repository contains the implementation of **wav2tok 2.0**, a scalable alignment-aware speech tokenizer for efficient query-by-example spoken term detection.
+
+Learning discrete speech representations that preserve similarity across variable-length utterances is central to query-by-example spoken term detection (QbE-STD). 
+
+wav2tok 2.0 reformulates wav2tok using the **BEST-STD** backbone. It employs staged training: first learning discriminative, speaker-invariant representations using contrastive learning and vector quantization, and then enforcing pairwise token consistency using a CTC alignment loss together with a DTW-aligned framewise prediction objective with adaptive weighting.
 
 
+> Paper: [**wav2tok 2.0: Scalable Audio Tokenization via Explicit Pairwise Token Alignment for Efficient Audio Retrieval**]()
+> Accepted at **INTERSPEECH 2026**
 
-> Paper: [wav2tok: Deep Sequence Tokenizer for Audio Retrieval](https://openreview.net/forum?id=v8Mi8KU6056)
 
 
 ## Setup
@@ -51,34 +56,48 @@ Train the model using only the contrastive objective.
 2. Set:
 
 ```yaml
-use_ctcloss: false
+use_ctc_loss: false
+use_pairwise_loss : False 
 ```
 
 Run training:
 
 ```bash
+cd src/
 uv run main.py --ckpt_dir /path/to/savedir
 ```
 
 ---
 
-#### Stage 2 — CTC + Contrastive training
+### Stage II — CTC + Pairwise Alignment Training
 
-Enable the CTC-based pairwise alignment loss and train with both objectives.
+In the second stage, wav2tok 2.0 enforces pairwise token consistency using the standard CTC alignment loss together with the proposed DTW-aligned framewise pairwise prediction objective.
 
-1. In `configs/main.yaml`, set:
+1. Open:
 
-```yaml
-use_ctcloss: true
+```bash
+configs/main.yaml
 ```
 
-2. Run training (optionally resuming from the Stage 1 checkpoint):
+2. Set:
+
+```yaml
+use_ctc_loss: true
+use_pairwise_loss: true
+```
+
+3. Run training, optionally resuming from the Stage I checkpoint:
 
 ```bash
 uv run main.py --ckpt_dir /path/to/savedir
 ```
 
-In this stage, the model is optimized jointly with the **contrastive loss** and the **CTC-based alignment loss**.
+In this stage, the model is optimized jointly using:
+
+* the contrastive objective,
+* the standard CTC alignment loss,
+* and the proposed DTW-aligned pairwise prediction loss.
+
 
 ### Search and Demo 
 
